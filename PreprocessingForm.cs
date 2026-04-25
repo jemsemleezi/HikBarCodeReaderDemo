@@ -31,7 +31,10 @@ namespace HikBarCodeReaderDemo
             chkEnableBinary.CheckedChanged += OnConfigChanged;
 
             cmbColorModel.Items.Clear();
-            cmbColorModel.Items.AddRange(new object[] { "通用灰度", "R通道", "G通道", "B通道" });
+            cmbColorModel.Items.AddRange(new object[] { 
+                "通用灰度", "R通道", "G通道", "B通道", 
+                "HSV-H", "HSV-S", "HSV-V", 
+                "YUV-Y", "YUV-U", "YUV-V" });
             cmbColorModel.SelectedIndex = 0;
 
             UpdatePreview();
