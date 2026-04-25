@@ -575,6 +575,15 @@ namespace HikBarCodeReaderDemo
             {
                 float w = width * scale;
                 float h = height * scale;
+
+                // 根据角度修正：倾斜条码时交换宽高
+                // 将角度归一化到 0-180 度范围后判断
+                double absAngle = Math.Abs(angle) % 180;
+                if (absAngle >= 45 && absAngle <= 135)
+                {
+                    (w, h) = (h, w);
+                }
+
                 float halfW = w / 2;
                 float halfH = h / 2;
                 using (Pen pen = new Pen(color, 2))
