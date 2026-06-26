@@ -24,6 +24,7 @@ namespace HikBarCodeReaderDemo
         private Button btnConfig;
         private Button btnPreprocess;
         private Button btnSelectROI;
+        private Button btnRecognize;
 
         private void InitializeComponent()
         {
@@ -40,6 +41,7 @@ namespace HikBarCodeReaderDemo
             this.btnSwitchAlgorithm = new System.Windows.Forms.Button();
             this.btnConfig = new System.Windows.Forms.Button();
             this.btnSelectROI = new System.Windows.Forms.Button();
+            this.btnRecognize = new System.Windows.Forms.Button();
             this.splitContainer1 = new System.Windows.Forms.SplitContainer();
             this.splitContainer2 = new System.Windows.Forms.SplitContainer();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox)).BeginInit();
@@ -170,6 +172,7 @@ namespace HikBarCodeReaderDemo
             this.panelTop.Controls.Add(this.btnPreprocess);
             this.panelTop.Controls.Add(this.btnSwitchAlgorithm);
             this.panelTop.Controls.Add(this.btnConfig);
+            this.panelTop.Controls.Add(this.btnRecognize);
             this.panelTop.Controls.Add(this.btnExit);
             this.panelTop.Controls.Add(this.btnLoadImage);
             this.panelTop.Controls.Add(this.btnSelectROI);
@@ -233,6 +236,21 @@ namespace HikBarCodeReaderDemo
             this.btnSelectROI.TabIndex = 13;
             this.btnSelectROI.Text = "选择 ROI";
             this.btnSelectROI.Click += new System.EventHandler(this.btnSelectROI_Click);
+            // 
+            // btnRecognize
+            // 
+            this.btnRecognize.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnRecognize.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(122)))), ((int)(((byte)(204)))));
+            this.btnRecognize.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnRecognize.Font = new System.Drawing.Font("微软雅黑", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
+            this.btnRecognize.ForeColor = System.Drawing.Color.White;
+            this.btnRecognize.Location = new System.Drawing.Point(683, 6);
+            this.btnRecognize.Name = "btnRecognize";
+            this.btnRecognize.Size = new System.Drawing.Size(130, 32);
+            this.btnRecognize.TabIndex = 14;
+            this.btnRecognize.Text = "重新识别";
+            this.btnRecognize.UseVisualStyleBackColor = false;
+            this.btnRecognize.Click += new System.EventHandler(this.btnRecognize_Click);
             // 
             // splitContainer1
             // 

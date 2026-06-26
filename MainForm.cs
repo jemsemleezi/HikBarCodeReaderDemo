@@ -193,7 +193,7 @@ namespace HikBarCodeReaderDemo
                 _currentImagePath = filePath;
 
                 // 释放原有CMvd图像
-                _originalImageCMvd?.Dispose();
+                ImagePreprocessor.SafeDispose(_originalImageCMvd);
                 _originalImageCMvd = new CMvdImage();
                 _originalImageCMvd.InitImage(filePath);
 
@@ -223,7 +223,7 @@ namespace HikBarCodeReaderDemo
                 pictureBox.Image = _currentImage;
 
                 // 清除预处理相关状态
-                _processedImage?.Dispose();
+                ImagePreprocessor.SafeDispose(_processedImage);
                 _processedImage = null;
                 _hasROI = false; // 清除ROI
                 btnSelectROI.Text = _hasROI ? "清除 ROI" : "选择 ROI";
@@ -304,7 +304,7 @@ namespace HikBarCodeReaderDemo
                 if (form.ShowDialog(this) == DialogResult.OK)
                 {
                     _lastPreprocessingConfig = form.ResultConfig.Clone();
-                    _processedImage?.Dispose();
+                    ImagePreprocessor.SafeDispose(_processedImage);
                     _processedImage = form.PreprocessedImage; // 直接转移所有权，不克隆
 
                     _currentImage?.Dispose();
@@ -327,6 +327,11 @@ namespace HikBarCodeReaderDemo
             var steps = new List<PreprocessStep>();
             if (_lastPreprocessingConfig.EnableColorConvert) steps.Add(PreprocessStep.ColorConvert);
             if (_lastPreprocessingConfig.EnableScale) steps.Add(PreprocessStep.Scale);
+            if (_lastPreprocessingConfig.EnableGamma || _lastPreprocessingConfig.EnableContrast || _lastPreprocessingConfig.EnableBrightness)
+                steps.Add(PreprocessStep.Enhance);
+            if (_lastPreprocessingConfig.EnableFilter) steps.Add(PreprocessStep.Filter);
+            if (_lastPreprocessingConfig.EnableSharpen) steps.Add(PreprocessStep.Sharpen);
+            if (_lastPreprocessingConfig.EnableMorphology) steps.Add(PreprocessStep.Morphology);
             if (_lastPreprocessingConfig.EnableInvert) steps.Add(PreprocessStep.Invert);
             if (_lastPreprocessingConfig.EnableBinary) steps.Add(PreprocessStep.Binary);
 
@@ -335,10 +340,11 @@ namespace HikBarCodeReaderDemo
                 _logger.LogInfo("应用上次的预处理配置...");
                 var preprocessor = new ImagePreprocessor();
                 // 注意：Preprocess内部会克隆输入图像，所以传入原始图像的克隆即可
-                using (var imageClone = _originalImageCMvd.Clone())
+                var imageClone = _originalImageCMvd.Clone();
+                try
                 {
                     var processed = preprocessor.Preprocess(imageClone, _lastPreprocessingConfig, steps);
-                    _processedImage?.Dispose();
+                    ImagePreprocessor.SafeDispose(_processedImage);
                     _processedImage = processed;
 
                     _currentImage?.Dispose();
@@ -351,6 +357,10 @@ namespace HikBarCodeReaderDemo
                     pictureBox.Invalidate();
                     _logger.LogInfo("预处理应用完成");
                     PerformRecognition(_processedImage);
+                }
+                finally
+                {
+                    ImagePreprocessor.SafeDispose(imageClone);
                 }
             }
             catch (Exception ex)
@@ -455,6 +465,13 @@ namespace HikBarCodeReaderDemo
             else
             {
                 _logger.LogInfo("未选择有效 ROI");
+            }
+        }
+        private void btnRecognize_Click(object sender, EventArgs e)
+        {
+            if (_originalImageCMvd != null || _processedImage != null)
+            {
+                PerformRecognition(_processedImage ?? _originalImageCMvd);
             }
         }
 
@@ -717,7 +734,7 @@ namespace HikBarCodeReaderDemo
                     ClearCurrentImage();
                     return true;
                 case Keys.F5:
-                    if (!string.IsNullOrEmpty(_currentImagePath))
+                    if (_originalImageCMvd != null || _processedImage != null)
                     {
                         PerformRecognition(_processedImage ?? _originalImageCMvd);
                     }
@@ -733,9 +750,9 @@ namespace HikBarCodeReaderDemo
         {
             _currentImage?.Dispose();
             _currentImage = null;
-            _processedImage?.Dispose();
+            ImagePreprocessor.SafeDispose(_processedImage);
             _processedImage = null;
-            _originalImageCMvd?.Dispose();
+            ImagePreprocessor.SafeDispose(_originalImageCMvd);
             _originalImageCMvd = null;
             pictureBox.Image = null;
             _1DResults.Clear();
@@ -788,8 +805,8 @@ namespace HikBarCodeReaderDemo
             if (disposing)
             {
                 _currentImage?.Dispose();
-                _originalImageCMvd?.Dispose();
-                _processedImage?.Dispose();
+                ImagePreprocessor.SafeDispose(_originalImageCMvd);
+                ImagePreprocessor.SafeDispose(_processedImage);
                 components?.Dispose();
             }
             base.Dispose(disposing);

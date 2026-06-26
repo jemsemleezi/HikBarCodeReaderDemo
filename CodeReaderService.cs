@@ -28,10 +28,15 @@ namespace HikBarCodeReaderDemo
         /// </summary>
         public (List<C1DCodeResult> c1dResults, List<C2DCodeResult> c2dResults, List<CNNCodeResult> cnnResults) Recognize(string imagePath, bool useCNN)
         {
-            using (var image = new CMvdImage())
+            var image = new CMvdImage();
+            try
             {
                 image.InitImage(imagePath);
                 return Recognize(image, useCNN);
+            }
+            finally
+            {
+                ImagePreprocessor.SafeDispose(image);
             }
         }
 
@@ -110,6 +115,8 @@ namespace HikBarCodeReaderDemo
                     _logger.LogInfo($"条码 #{i + 1}: 位置({result.CenterX:F1},{result.CenterY:F1}) 内容:{result.Content}");
                 }
 
+                GC.SuppressFinalize(readerResult);
+
                 if (count == 0)
                 {
                     _logger.LogWarning("未识别到条码");
@@ -126,8 +133,8 @@ namespace HikBarCodeReaderDemo
             }
             finally
             {
-                readerTool?.Dispose();
-                workingImage?.Dispose();
+                ImagePreprocessor.SafeDispose(readerTool);
+                ImagePreprocessor.SafeDispose(workingImage);
             }
 
             return results;
@@ -316,8 +323,8 @@ namespace HikBarCodeReaderDemo
             }
             finally
             {
-                code1DReaderTool?.Dispose();
-                workingImage?.Dispose();
+                ImagePreprocessor.SafeDispose(code1DReaderTool);
+                ImagePreprocessor.SafeDispose(workingImage);
             }
 
             return results;
@@ -390,8 +397,8 @@ namespace HikBarCodeReaderDemo
             }
             finally
             {
-                code2DReaderTool?.Dispose();
-                workingImage?.Dispose();
+                ImagePreprocessor.SafeDispose(code2DReaderTool);
+                ImagePreprocessor.SafeDispose(workingImage);
             }
 
             return results;

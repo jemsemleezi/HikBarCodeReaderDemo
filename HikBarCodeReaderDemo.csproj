@@ -37,6 +37,7 @@
     <DefineConstants>DEBUG;TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
+    <Prefer32Bit>false</Prefer32Bit>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <PlatformTarget>AnyCPU</PlatformTarget>
@@ -148,9 +149,17 @@
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\..\..\..\..\Program Files (x86)\MVDAlgorithmSDK\ReferencedAssemblies\Algorithms\MVDImageBinary.Net.dll</HintPath>
     </Reference>
+    <Reference Include="MVDImageEnhance.NET, Version=4.2.1.4, Culture=neutral, PublicKeyToken=374e2af1ea3bff57, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\..\..\Program Files (x86)\MVDAlgorithmSDK\ReferencedAssemblies\Algorithms\MVDImageEnhance.NET.dll</HintPath>
+    </Reference>
     <Reference Include="MVDImageFilter.NET, Version=4.2.1.4, Culture=neutral, PublicKeyToken=18868089030fb619, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\..\..\..\..\Program Files (x86)\MVDAlgorithmSDK\ReferencedAssemblies\Algorithms\MVDImageFilter.NET.dll</HintPath>
+    </Reference>
+    <Reference Include="MVDImageMorph.NET, Version=4.2.1.4, Culture=neutral, PublicKeyToken=71e6423c4ab318f0, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\..\..\Program Files (x86)\MVDAlgorithmSDK\ReferencedAssemblies\Algorithms\MVDImageMorph.NET.dll</HintPath>
     </Reference>
     <Reference Include="MVDPreproMask.NET, Version=4.2.1.4, Culture=neutral, PublicKeyToken=8a4d121e96fe3223, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>

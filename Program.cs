@@ -50,19 +50,31 @@ namespace HikBarCodeReaderDemo
                 try
                 {
                     // 使用测试图像初始化二维码识别工具
-                    using (var testImage = new CMvdImage())
-                    {
-                        testImage.InitImage(tempImagePath);
+                        var testImage = new CMvdImage();
+                        try
+                        {
+                            testImage.InitImage(tempImagePath);
 
-                        var testTool = new C2DCodeReaderTool();
-                        testTool.InputImage = testImage;
+                            var testTool = new C2DCodeReaderTool();
+                            try
+                            {
+                                testTool.InputImage = testImage;
 
-                        // 尝试运行，如果加密狗无效会抛出异常
-                        testTool.Run();
+                                // 尝试运行，如果加密狗无效会抛出异常
+                                testTool.Run();
 
-                        // 如果没有异常，说明加密狗正常
-                        return true;
-                    }
+                                // 如果没有异常，说明加密狗正常
+                                return true;
+                            }
+                            finally
+                            {
+                                ImagePreprocessor.SafeDispose(testTool);
+                            }
+                        }
+                        finally
+                        {
+                            ImagePreprocessor.SafeDispose(testImage);
+                        }
                 }
                 finally
                 {
