@@ -96,18 +96,23 @@ namespace HikBarCodeReaderDemo
         {
             try
             {
-                // MVD_Algorithm.dll 的可能路径
+                // MVD_Algorithm.dll 的可能路径（优先新版 VisionMaster 路径）
                 string[] possiblePaths = new string[]
                 {
-                    // 标准安装路径
+                    // VisionMaster 4.4.0 路径（新版驱动）
+                    @"C:\Program Files\VisionMaster4.4.0\MVDAlgorithmSDK\Runtime\x64\MVD_Algorithm.dll",
+                    @"C:\Program Files\VisionMaster4.4.0\MVDAlgorithmSDK\Runtime\win32\MVD_Algorithm.dll",
+
+                    // 旧版标准安装路径
                     @"C:\Program Files (x86)\MVDAlgorithmSDK\Runtime\x64\MVD_Algorithm.dll",
+                    @"C:\Program Files (x86)\MVDAlgorithmSDK\Runtime\win32\MVD_Algorithm.dll",
                     @"C:\Program Files (x86)\MVDAlgorithmSDK\Runtime\x86\MVD_Algorithm.dll",
-                    
+
                     // 开发环境路径
                     Path.Combine(Application.StartupPath, "MVD_Algorithm.dll"),
                     Path.Combine(Application.StartupPath, "Runtime", "x64", "MVD_Algorithm.dll"),
                     Path.Combine(Application.StartupPath, "Runtime", "x86", "MVD_Algorithm.dll"),
-                    
+
                     // 环境变量路径
                     Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "MVDAlgorithmSDK", "Runtime", "x64", "MVD_Algorithm.dll"),
                     Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "MVDAlgorithmSDK", "Runtime", "x64", "MVD_Algorithm.dll"),
