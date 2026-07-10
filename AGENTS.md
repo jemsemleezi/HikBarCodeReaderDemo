@@ -77,6 +77,7 @@ ColorConvert → Scale → Enhance(Gamma/Contrast/Brightness) → Filter → Sha
 - CNN 模式性能配置在 `ConfigForm` 中调整，默认超时 5000ms
 - 如果修改了 `CNNCodeReaderConfig` 或 `AppConfig` 的 XML 序列化结构，需同步 `ConfigManager` 的兼容性
 - `ImageHelper.ConvertCMvdImageToBitmap` 中 `Marshal.WriteByte` 不检查目标缓冲区边界，是潜在的内存错误源
+- SDK 环境更新或 VisionMaster 安装时会向 GAC 注册旧版 SDK DLL，导致运行时加载的 DLL 版本与编译时引用不符。症状为 `MissingMethodException: ..ctor(Boolean)`。使用 `gacutil /u` 卸载、`gacutil /i` 安装正确版本
 
 ## 代码风格
 

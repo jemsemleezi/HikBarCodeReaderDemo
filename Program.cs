@@ -55,7 +55,7 @@ namespace HikBarCodeReaderDemo
                         {
                             testImage.InitImage(tempImagePath);
 
-                            var testTool = new C2DCodeReaderTool();
+                            var testTool = new C2DCodeReaderTool(false);
                             try
                             {
                                 testTool.InputImage = testImage;

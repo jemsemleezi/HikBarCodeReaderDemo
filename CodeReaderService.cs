@@ -285,7 +285,7 @@ namespace HikBarCodeReaderDemo
                 }
                 _logger.LogInfo($"ROI: 中心({roi.CenterX:F1},{roi.CenterY:F1}) 尺寸({roi.Width}x{roi.Height})");
 
-                code1DReaderTool = new C1DCodeReaderTool
+                code1DReaderTool = new C1DCodeReaderTool(false)
                 {
                     InputImage = workingImage,
                     ROI = roi
@@ -359,7 +359,7 @@ namespace HikBarCodeReaderDemo
                 }
                 _logger.LogInfo($"ROI: 中心({roi.CenterX:F1},{roi.CenterY:F1}) 尺寸({roi.Width}x{roi.Height})");
 
-                code2DReaderTool = new C2DCodeReaderTool
+                code2DReaderTool = new C2DCodeReaderTool(false)
                 {
                     InputImage = workingImage,
                     ROI = roi
