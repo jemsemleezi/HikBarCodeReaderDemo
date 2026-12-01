@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Costura.Fody 配置：把 bin 输出目录中所有 CopyLocal 的托管程序集（海康 SDK 的 .Net 封装、
+  VM.*.dll、Interop.*.dll 等）压缩后嵌入 HikBarCodeReaderDemo.exe。
+  原生 DLL 不在此列，仍由已安装的 MVDAlgorithmSDK / VisionMaster 通过 PATH 提供。
+-->
+<Weavers xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="FodyWeavers.xsd">
+  <Costura
+    IncludeDebugSymbols="false"
+    DisableCompression="false"
+    DisableCleanup="false"
+    CreateTemporaryAssemblies="false" />
+</Weavers>

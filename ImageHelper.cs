@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Drawing;
 using System.Drawing.Imaging;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using VisionDesigner;
 
@@ -8,6 +9,42 @@ namespace HikBarCodeReaderDemo
 {
     public static class ImageHelper
     {
+        /// <summary>
+        /// 安全克隆CMvdImage。
+        /// SDK 4.2.1.4 的 Clone() 在源图带私有缓冲区（m_pPvtBufferInfo.bData 非空）时会抛
+        /// ArgumentNullException("dst")（目标私有缓冲区未分配即调用 Buffer.BlockCopy）。
+        /// 克隆前先清空源图的私有缓冲区，规避该SDK缺陷。
+        /// </summary>
+        public static CMvdImage SafeClone(CMvdImage source)
+        {
+            if (source == null) throw new ArgumentNullException(nameof(source));
+            ClearPrivateBuffer(source);
+            return source.Clone();
+        }
+
+        /// <summary>
+        /// 反射清空图像的私有缓冲区。私有缓冲区仅SDK内部使用且应用不依赖，清空后不影响图像像素数据。
+        /// </summary>
+        private static void ClearPrivateBuffer(CMvdImage image)
+        {
+            try
+            {
+                const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+                var pvtField = typeof(CMvdImage).GetField("m_pPvtBufferInfo", flags);
+                if (pvtField == null) return;
+                var buffer = pvtField.GetValue(image);
+                if (buffer == null) return;
+                Type t = buffer.GetType();
+                t.GetField("bData", flags)?.SetValue(buffer, null);
+                t.GetField("nLen", flags)?.SetValue(buffer, 0u);
+                t.GetField("nSize", flags)?.SetValue(buffer, 0u);
+            }
+            catch
+            {
+                // 反射失败时无法清理，按原样克隆
+            }
+        }
+
         /// <summary>
         /// 将 Bitmap 转换为 CMvdImage（RGB24格式）
         /// </summary>

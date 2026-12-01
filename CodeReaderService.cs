@@ -77,7 +77,7 @@ namespace HikBarCodeReaderDemo
             try
             {
                 // 克隆图像，避免修改原图
-                workingImage = image.Clone();
+                workingImage = ImageHelper.SafeClone(image);
                 _logger.LogInfo($"图像格式: {workingImage.PixelFormat}, 尺寸: {workingImage.Width}x{workingImage.Height}");
 
                 // CNN工具要求输入为Mono8
@@ -128,7 +128,7 @@ namespace HikBarCodeReaderDemo
             }
             catch (Exception ex)
             {
-                _logger.LogError($"CNNCodeReader识别异常: {ex.Message}");
+                _logger.LogError($"CNNCodeReader识别异常: {ex}");
                 throw;
             }
             finally
@@ -267,7 +267,7 @@ namespace HikBarCodeReaderDemo
 
             try
             {
-                workingImage = image.Clone();
+                workingImage = ImageHelper.SafeClone(image);
                 _logger.LogInfo($"图像格式: {workingImage.PixelFormat}, 尺寸: {workingImage.Width}x{workingImage.Height}");
 
                 if (workingImage.PixelFormat != MVD_PIXEL_FORMAT.MVD_PIXEL_MONO_08)
@@ -341,7 +341,7 @@ namespace HikBarCodeReaderDemo
 
             try
             {
-                workingImage = image.Clone();
+                workingImage = ImageHelper.SafeClone(image);
                 _logger.LogInfo($"图像格式: {workingImage.PixelFormat}, 尺寸: {workingImage.Width}x{workingImage.Height}");
 
                 if (workingImage.PixelFormat != MVD_PIXEL_FORMAT.MVD_PIXEL_MONO_08)

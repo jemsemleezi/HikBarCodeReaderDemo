@@ -21,7 +21,7 @@ namespace HikBarCodeReaderDemo
         public PreprocessingForm(CMvdImage originalImage)
         {
             InitializeComponent();
-            _originalImage = originalImage.Clone();
+            _originalImage = ImageHelper.SafeClone(originalImage);
             _preprocessor = new ImagePreprocessor();
             _config = new PreprocessingConfig();
 
@@ -172,7 +172,7 @@ namespace HikBarCodeReaderDemo
                 Bitmap oldBitmap = null;
                 try
                 {
-                    var imageClone = _originalImage.Clone();
+                    var imageClone = ImageHelper.SafeClone(_originalImage);
                     try
                     {
                         ImagePreprocessor.Trace("UpdatePreview: imageClone OK");
@@ -224,7 +224,7 @@ namespace HikBarCodeReaderDemo
         {
             try
             {
-                var imageClone = _originalImage.Clone();
+                var imageClone = ImageHelper.SafeClone(_originalImage);
                 try
                 {
                     var steps = GetSteps();

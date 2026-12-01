@@ -10,6 +10,22 @@
 - 硬件加密狗（启动时检测，错误码 0x80100015）
 - 需要管理员权限（`app.manifest` 中 `requireAdministrator`）
 
+## 版本号
+
+当前版本：**1.0.1**
+
+格式：`大版本.功能版本.修复版本`
+
+| 段 | 含义 | 递增时机 |
+|---|---|---|
+| 大版本 | 主版本 | 不兼容的重大变更（架构重构、接口/配置格式不兼容） |
+| 功能版本 | 功能版本 | 新增功能 |
+| 修复版本 | 修复版本 | 修复缺陷 |
+
+- 版本号唯一来源：`Properties\AssemblyInfo.cs` 的 `AssemblyVersion`（当前 `1.0.1.0`，第 4 段固定为 0，不参与显示）
+- 标题栏与启动日志中的版本号由 `AppInfo.Version` 从程序集版本自动读取，不需要单独维护
+- 每次修改版本号时，同步更新本节“当前版本”
+
 ## SDK 文档
 
 算子 SDK 开发指南位置（.NET 版本）：
@@ -20,15 +36,44 @@ C:\Program Files (x86)\MVDAlgorithmSDK\Documentations\算子SDK Windows SDK开�
 ## 构建
 
 ```
+msbuild HikBarCodeReaderDemo.csproj /t:Restore
 msbuild HikBarCodeReaderDemo.sln /p:Configuration=Debug /p:Platform="Any CPU"
 ```
-或在 VS 中直接打开 `.sln` 构建。支持平台：AnyCPU / x86 / x64 / ARM64。
+或在 VS 中直接打开 `.sln` 构建（首次打开会自动还原 NuGet 包）。支持平台：AnyCPU / x86 / x64 / ARM64。
+
+首次构建必须先还原 NuGet 包（`Fody` / `Costura.Fody`，用于单文件打包），否则会报找不到 Fody 任务。
+
+## 单文件发布
+
+.NET Framework 4.7.2 **不支持** .NET Core 的 `PublishSingleFile`。这里的单文件由 `Costura.Fody` 在编译期把所有 CopyLocal 托管程序集（海康 SDK 的 .Net 封装、`VM.*.dll`、`Interop.*.dll` 等）压缩嵌入主 exe 实现。
+
+```
+.\publish.ps1                 # AnyCPU
+.\publish.ps1 -Platform x64   # 指定平台
+```
+
+等价手动命令：
+
+```
+msbuild HikBarCodeReaderDemo.csproj /t:Restore /p:Configuration=Release /p:Platform=AnyCPU
+msbuild HikBarCodeReaderDemo.csproj /t:PublishSingleFile /p:Configuration=Release /p:Platform=AnyCPU
+```
+
+产物：`publish\<Platform>\HikBarCodeReaderDemo.exe`（约 420 KB），目录内只有这一个文件。
+
+注意事项：
+- 只支持 `Release`；`Debug` 调用 `PublishSingleFile` 会直接报错
+- 嵌入的是**托管**程序集；原生 DLL（`MVD_Algorithm.dll` 等）仍由已安装的 SDK / VisionMaster 通过 PATH 提供，目标机器必须安装 SDK 并有加密狗
+- 目标机器若 GAC 中存在**完全相同版本**的 SDK 程序集，CLR 会优先用 GAC 版本（内嵌副本作为 `AssemblyResolve` 兜底）
+- `.exe.config` 不随单文件发布（仅含 `supportedRuntime`，已验证可省略）；首次运行会在 exe 同目录生成 `HikBarCodeReaderConfig.xml`
+- `FodyWeavers.xml` 控制 Costura 行为，`IncludeDebugSymbols="false"` 表示不嵌入 pdb
 
 ## 架构
 
 | 文件 | 职责 |
 |---|---|
 | `Program.cs` | 入口，加密狗检测，全局异常处理 |
+| `AppInfo.cs` | 版本号（读自程序集版本）+ 主窗体标题栏文本 |
 | `MainForm.cs` | 主界面：图像加载、ROI 选择、识别结果显示、快捷键 |
 | `CodeReaderService.cs` | 封装 C1D / C2D / CNN 三种识别算法 |
 | `ConfigForm.cs` | CNN 参数配置 UI |
@@ -40,6 +85,8 @@ msbuild HikBarCodeReaderDemo.sln /p:Configuration=Debug /p:Platform="Any CPU"
 | `RecognitionResult.cs` | C1D/C2D/CNN 三种结果 DTO |
 | `PreprocessingConfig.cs` | 预处理参数配置模型（启用开关、阈值、核大小等） |
 | `ILogger.cs` / `LogHelper.cs` | 日志接口 + RichTextBox 彩色输出 |
+| `FodyWeavers.xml` | Costura.Fody 单文件嵌入配置 |
+| `publish.ps1` | 单文件发布脚本（还原 → Release 构建 → 输出到 `publish\`） |
 
 ## 识别流程
 

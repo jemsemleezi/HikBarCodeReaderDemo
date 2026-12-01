@@ -39,11 +39,13 @@ namespace HikBarCodeReaderDemo
         public MainForm()
         {
             InitializeComponent();
+            Text = AppInfo.WindowTitle;
             _logger = new LogHelper(RichTextBox);          
             _codeReader = new CodeReaderService(_logger, ConfigManager.CurrentConfig);
 
             CheckAdminPrivileges();
             _logger.LogInfo("应用程序启动");
+            _logger.LogInfo($"程序版本: v{AppInfo.Version}");
             _logger.LogInfo($"SDK版本: {GetSDKVersion()}");
 
             // 设置PictureBox样式
@@ -290,7 +292,7 @@ namespace HikBarCodeReaderDemo
             }
             catch (Exception ex)
             {
-                _logger.LogError($"识别失败: {ex.Message}");
+                _logger.LogError($"识别失败: {ex}");
                 MessageBox.Show($"识别失败: {ex.Message}", "错误", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
@@ -345,7 +347,7 @@ namespace HikBarCodeReaderDemo
                 _logger.LogInfo("应用上次的预处理配置...");
                 var preprocessor = new ImagePreprocessor();
                 // 注意：Preprocess内部会克隆输入图像，所以传入原始图像的克隆即可
-                var imageClone = _originalImageCMvd.Clone();
+                var imageClone = ImageHelper.SafeClone(_originalImageCMvd);
                 try
                 {
                     var processed = preprocessor.Preprocess(imageClone, _lastPreprocessingConfig, steps);

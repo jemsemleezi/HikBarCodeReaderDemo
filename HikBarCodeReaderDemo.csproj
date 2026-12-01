@@ -12,6 +12,12 @@
     <FileAlignment>512</FileAlignment>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
     <Deterministic>true</Deterministic>
+    <!-- 使用 PackageReference 还原 Fody / Costura.Fody（.NET Framework 单文件打包） -->
+    <RestoreProjectStyle>PackageReference</RestoreProjectStyle>
+    <!-- 单文件打包只在 Release 生效，Debug 保持普通输出便于调试 -->
+    <DisableFody Condition="'$(Configuration)' == 'Debug'">true</DisableFody>
+    <!-- 单文件发布输出目录：msbuild /t:PublishSingleFile -->
+    <SingleFilePublishDir Condition="'$(SingleFilePublishDir)' == ''">$(MSBuildProjectDirectory)\publish\$(Platform)\</SingleFilePublishDir>
     <IsWebBootstrapper>false</IsWebBootstrapper>
     <PublishUrl>publish\</PublishUrl>
     <Install>true</Install>
@@ -187,6 +193,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="ImageHelper.cs" />
+    <Compile Include="AppInfo.cs" />
     <Compile Include="CNNCodeReaderConfig.cs" />
     <Compile Include="CodeReaderService.cs" />
     <Compile Include="ConfigManager.cs" />
@@ -246,6 +253,16 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
+    <None Include="FodyWeavers.xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- 单文件打包：Costura 在编译后把所有 CopyLocal 程序集嵌入主 exe -->
+    <PackageReference Include="Fody" Version="6.8.2">
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Costura.Fody" Version="5.7.0">
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
   </ItemGroup>
   <ItemGroup>
     <BootstrapperPackage Include=".NETFramework,Version=v4.7.2">
@@ -260,4 +277,18 @@
     </BootstrapperPackage>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <!-- 单文件发布：编译后把单文件 exe 复制到 publish\<Platform>\ -->
+  <PropertyGroup>
+    <SingleFilePublishDependsOn Condition="'$(Configuration)' == 'Release'">Build</SingleFilePublishDependsOn>
+  </PropertyGroup>
+  <Target Name="PublishSingleFile" DependsOnTargets="$(SingleFilePublishDependsOn)">
+    <Error Condition="'$(Configuration)' != 'Release'"
+           Text="单文件发布只支持 Release 配置，请使用：msbuild HikBarCodeReaderDemo.csproj /t:PublishSingleFile /p:Configuration=Release" />
+    <ItemGroup>
+      <SingleFilePublishItem Include="$(TargetPath)" />
+    </ItemGroup>
+    <MakeDir Directories="$(SingleFilePublishDir)" />
+    <Copy SourceFiles="@(SingleFilePublishItem)" DestinationFolder="$(SingleFilePublishDir)" />
+    <Message Importance="high" Text="单文件发布完成: $(SingleFilePublishDir)HikBarCodeReaderDemo.exe" />
+  </Target>
 </Project>

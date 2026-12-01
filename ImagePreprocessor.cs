@@ -76,7 +76,7 @@ namespace HikBarCodeReaderDemo
             Trace($"Preprocess: Enter Run#, steps={string.Join(",", steps)}");
             if (inputImage == null) throw new ArgumentNullException(nameof(inputImage));
 
-            CMvdImage current = inputImage.Clone();
+            CMvdImage current = ImageHelper.SafeClone(inputImage);
             Trace("Preprocess: Clone OK");
             CMvdImage next = null;
 
@@ -143,7 +143,7 @@ namespace HikBarCodeReaderDemo
         {
             Trace("Enter ColorConvert");
             Trace("ColorConvert: before input.Clone");
-            var input = image.Clone();
+            var input = ImageHelper.SafeClone(image);
             Trace("ColorConvert: input.Clone OK");
             try
             {
@@ -217,7 +217,7 @@ namespace HikBarCodeReaderDemo
                                 toolcc.Result.OutputImage.Height,
                                 MVD_PIXEL_FORMAT.MVD_PIXEL_MONO_08,
                                 dataInfo);
-                            return monoImage.Clone();
+                            return ImageHelper.SafeClone(monoImage);
                         }
                         finally
                         {
@@ -226,7 +226,7 @@ namespace HikBarCodeReaderDemo
                     }
 
                     Trace("ColorConvert: return");
-                    return toolcc.Result.OutputImage.Clone();
+                    return ImageHelper.SafeClone(toolcc.Result.OutputImage);
                 }
                 finally
                 {
@@ -246,7 +246,7 @@ namespace HikBarCodeReaderDemo
         {
             Trace("Enter ScaleImage");
             Trace("ScaleImage: before input.Clone");
-            var input = image.Clone();
+            var input = ImageHelper.SafeClone(image);
             try
             {
                 Trace("ScaleImage: input.Clone OK");
@@ -265,7 +265,7 @@ namespace HikBarCodeReaderDemo
                     tool.Run();
                     Trace("ScaleImage: tool.Run OK");
                     Trace("ScaleImage: before OutputImage.Clone");
-                    var result = tool.Result.OutputImage.Clone();
+                    var result = ImageHelper.SafeClone(tool.Result.OutputImage);
                     Trace("ScaleImage: OutputImage.Clone OK");
                     Trace("ScaleImage: return");
                     return result;
@@ -287,14 +287,14 @@ namespace HikBarCodeReaderDemo
             CMvdImage current = null;
             try
             {
-                current = image.Clone();
+                current = ImageHelper.SafeClone(image);
 
                 if (config.EnableGamma)
                 {
                     Trace("Enhance: Gamma start");
                     if (current.PixelFormat != MVD_PIXEL_FORMAT.MVD_PIXEL_MONO_08)
                         current.ConvertImagePixelFormat(MVD_PIXEL_FORMAT.MVD_PIXEL_MONO_08);
-                    var gammaInput = current.Clone();
+                    var gammaInput = ImageHelper.SafeClone(current);
                     try
                     {
                         var gammaTool = new CImageEnhanceTool();
@@ -307,7 +307,7 @@ namespace HikBarCodeReaderDemo
                             gammaTool.Run();
                             Trace("Enhance: Gamma tool.Run OK");
                             SafeDispose(current);
-                            current = gammaTool.Result.OutputImage.Clone();
+                            current = ImageHelper.SafeClone(gammaTool.Result.OutputImage);
                         }
                         finally
                         {
@@ -327,7 +327,7 @@ namespace HikBarCodeReaderDemo
                     Trace("Enhance: Contrast start");
                     if (current.PixelFormat != MVD_PIXEL_FORMAT.MVD_PIXEL_MONO_08)
                         current.ConvertImagePixelFormat(MVD_PIXEL_FORMAT.MVD_PIXEL_MONO_08);
-                    var contrastInput = current.Clone();
+                    var contrastInput = ImageHelper.SafeClone(current);
                     try
                     {
                         var contrastTool = new CImageEnhanceTool();
@@ -341,7 +341,7 @@ namespace HikBarCodeReaderDemo
                             contrastTool.Run();
                             Trace("Enhance: Contrast tool.Run OK");
                             SafeDispose(current);
-                            current = contrastTool.Result.OutputImage.Clone();
+                            current = ImageHelper.SafeClone(contrastTool.Result.OutputImage);
                         }
                         finally
                         {
@@ -361,7 +361,7 @@ namespace HikBarCodeReaderDemo
                     Trace("Enhance: Brightness start");
                     if (current.PixelFormat != MVD_PIXEL_FORMAT.MVD_PIXEL_MONO_08)
                         current.ConvertImagePixelFormat(MVD_PIXEL_FORMAT.MVD_PIXEL_MONO_08);
-                    var brightInput = current.Clone();
+                    var brightInput = ImageHelper.SafeClone(current);
                     try
                     {
                         var brightTool = new CImageEnhanceTool();
@@ -375,7 +375,7 @@ namespace HikBarCodeReaderDemo
                             brightTool.Run();
                             Trace("Enhance: Brightness tool.Run OK");
                             SafeDispose(current);
-                            current = brightTool.Result.OutputImage.Clone();
+                            current = ImageHelper.SafeClone(brightTool.Result.OutputImage);
                         }
                         finally
                         {
@@ -404,7 +404,7 @@ namespace HikBarCodeReaderDemo
         {
             Trace("Enter FilterImage");
             Trace("FilterImage: before input.Clone");
-            var input = image.Clone();
+            var input = ImageHelper.SafeClone(image);
             Trace("FilterImage: input.Clone OK");
             try
             {
@@ -453,7 +453,7 @@ namespace HikBarCodeReaderDemo
                     tool.Run();
                     Trace("FilterImage: tool.Run OK");
                     Trace("FilterImage: before OutputImage.Clone");
-                    var result = tool.Result.OutputImage.Clone();
+                    var result = ImageHelper.SafeClone(tool.Result.OutputImage);
                     Trace("FilterImage: OutputImage.Clone OK");
                     Trace("FilterImage: return");
                     return result;
@@ -476,7 +476,7 @@ namespace HikBarCodeReaderDemo
         {
             Trace("Enter SharpenImage");
             Trace("SharpenImage: before input.Clone");
-            var input = image.Clone();
+            var input = ImageHelper.SafeClone(image);
             try
             {
                 Trace("SharpenImage: input.Clone OK");
@@ -502,7 +502,7 @@ namespace HikBarCodeReaderDemo
                     tool.Run();
                     Trace("SharpenImage: tool.Run OK");
                     Trace("SharpenImage: before OutputImage.Clone");
-                    var result = tool.Result.OutputImage.Clone();
+                    var result = ImageHelper.SafeClone(tool.Result.OutputImage);
                     Trace("SharpenImage: OutputImage.Clone OK");
                     Trace("SharpenImage: return");
                     return result;
@@ -523,7 +523,7 @@ namespace HikBarCodeReaderDemo
         {
             Trace("Enter MorphologyImage");
             Trace("MorphologyImage: before input.Clone");
-            var input = image.Clone();
+            var input = ImageHelper.SafeClone(image);
             Trace("MorphologyImage: input.Clone OK");
             try
             {
@@ -565,7 +565,7 @@ namespace HikBarCodeReaderDemo
                     morphTool.Run();
                     Trace("MorphologyImage: tool.Run OK");
                     Trace("MorphologyImage: return");
-                    return morphTool.Result.OutputImage.Clone();
+                    return ImageHelper.SafeClone(morphTool.Result.OutputImage);
                 }
                 finally
                 {
@@ -585,7 +585,7 @@ namespace HikBarCodeReaderDemo
         {
             Trace("Enter InvertImage");
             Trace("InvertImage: before input.Clone");
-            var input = image.Clone();
+            var input = ImageHelper.SafeClone(image);
             Trace("InvertImage: input.Clone OK");
             try
             {
@@ -611,7 +611,7 @@ namespace HikBarCodeReaderDemo
                     invertTool.Run();
                     Trace("InvertImage: tool.Run OK");
                     Trace("InvertImage: before OutputImage.Clone()");
-                    var result = invertTool.Result.OutputImage.Clone();
+                    var result = ImageHelper.SafeClone(invertTool.Result.OutputImage);
                     Trace("InvertImage: OutputImage.Clone OK");
                     Trace("InvertImage: return");
                     return result;
@@ -633,7 +633,7 @@ namespace HikBarCodeReaderDemo
         private CMvdImage BinaryImage(CMvdImage image, PreprocessingConfig config)
         {
             Trace("Enter BinaryImage");
-            var input = image.Clone();
+            var input = ImageHelper.SafeClone(image);
             try
             {
                 if (input.PixelFormat != MVD_PIXEL_FORMAT.MVD_PIXEL_MONO_08)
@@ -689,7 +689,7 @@ namespace HikBarCodeReaderDemo
                     binaryTool.Run();
                     Trace("BinaryImage: tool.Run OK");
                     Trace("BinaryImage: return");
-                    return binaryTool.Result.OutputImage.Clone();
+                    return ImageHelper.SafeClone(binaryTool.Result.OutputImage);
                 }
                 finally
                 {
